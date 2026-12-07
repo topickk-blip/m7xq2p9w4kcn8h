@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="은행">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>은행</title>
+<style>
+  :root {
+    --bg: #F2F4F7;
+    --primary: #1A66F0;
+    --primary-dark: #0E4ECC;
+    --primary-soft: #E8F0FE;
+    --text: #111827;
+    --text2: #4B5563;
+    --muted: #8A93A3;
+    --line: #E6E9EF;
+    --white: #fff;
+    --danger: #E11D48;
+    --ok: #16A34A;
+    --tab-h: 72px;
+    --safe-top: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    background: var(--bg);
+    font-family: "Gothic A1", "Noto Sans CJK KR", "NanumBarunGothic", "NanumGothic", sans-serif;
+    color: var(--text);
+    word-break: keep-all;
+    overflow: hidden;
+  }
+  body { display: flex; justify-content: center; align-items: stretch; }
+  #app {
+    width: 100%;
+    min-height: 100%;
+    height: 100%;
+    height: 100dvh;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .화면 { display: none; position: absolute; inset: 0; overflow: hidden; }
+  .화면.켜짐 {
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .시안딱지 {
+    position: absolute;
+    top: 13px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    background: #FFF4CC;
+    color: #8A5A00;
+    border: 1px solid #F0D48A;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  /* ===== 홈 ===== */
+  #화면-홈 { background: var(--bg); }
+  .홈머리 {
+    flex: 0 0 auto;
+    padding: 8px 16px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .앱이름 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--text);
+  }
+  .머리아이콘 { display: flex; gap: 4px; }
+  .아이콘버튼 {
+    width: 36px; height: 36px;
+    border: 0; background: transparent;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--text);
+    cursor: default;
+  }
+  .홈본문 {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 16px 12px;
+    padding-bottom: calc(12px + var(--tab-h) + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .인사, .다른통장, .메뉴구역 { flex-shrink: 0; }
+  .인사 { padding: 2px 4px 4px; }
+  .인사 .안녕 { font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 2px; }
+  .인사 .이름 { font-size: 24px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.25; }
+
+  .대표카드 {
+    background: linear-gradient(160deg, #2B74F5 0%, #1A5CE0 48%, #1248C4 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 20px 20px 16px;
+    box-shadow: 0 10px 24px rgba(18, 72, 196, 0.28);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .대표카드::after {
+    content: "";
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    right: -50px; top: -70px;
+    pointer-events: none;
+  }
+  .카드윗줄 { display: flex; align-items: flex-start; justify-content: space-between; position: relative; z-index: 1; }
+  .통장이름 { font-size: 13px; font-weight: 600; opacity: .92; }
+  .계좌번호 { font-size: 12px; font-weight: 500; opacity: .78; margin-top: 3px; letter-spacing: 0.01em; }
+  .눈버튼 {
+    width: 32px; height: 32px;
+    border: 0;
+    background: rgba(255,255,255,.16);
+    border-radius: 50%;
+    color: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+  }
+  .잔액 {
+    position: relative; z-index: 1;
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    font-family: inherit;
+    color: inherit;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin: 18px 0 18px;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .잔액, .잔액 * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .잔액 .원 { font-size: 0.625em; font-weight: 700; margin-left: 1px; }
+
+  .잔액시트배경 {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    background: rgba(16, 24, 40, 0);
+    visibility: hidden;
+    pointer-events: none;
+    transition: background .2s ease, visibility .2s ease;
+  }
+  .잔액시트배경.켬 {
+    visibility: visible;
+    pointer-events: auto;
+    background: rgba(16, 24, 40, 0.45);
+  }
+  .잔액시트 {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    padding: 8px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 28px rgba(16, 24, 40, 0.16);
+    transform: translateY(100%);
+    transition: transform .25s ease;
+  }
+  .잔액시트배경.켬 .잔액시트 { transform: translateY(0); }
+  .시트손잡이 {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: #D5D9E0;
+    margin: 6px auto 14px;
+  }
+  .시트제목 {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .시트금액상자 { margin-bottom: 4px; }
+  .시트버튼줄 {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .시트취소 {
+    flex: 1;
+    height: 54px;
+    border: 0;
+    border-radius: 14px;
+    background: #F3F5F8;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 800;
+    font-family: inherit;
+    letter-spacing: -0.03em;
+    cursor: pointer;
+  }
+  .시트버튼줄 .큰버튼 {
+    flex: 1;
+    width: auto;
+  }
+  .카드버튼줄 { display: flex; gap: 8px; position: relative; z-index: 1; }
+  .카드버튼 {
+    flex: 1;
+    height: 42px;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(255,255,255,.18);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .카드버튼.강조 { background: #fff; color: #1454D4; }
+  .카드버튼:active { transform: scale(.98); }
+
+  .다른통장 { display: flex; flex-direction: column; gap: 8px; }
+  .작은통장 {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .작은통장 .왼쪽 .이름 { font-size: 14px; font-weight: 700; }
+  .작은통장 .왼쪽 .번호 { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+  .작은통장 .금액 { font-size: 15px; font-weight: 800; letter-spacing: -0.03em; }
+
+  .메뉴구역 { margin-top: 2px; }
+  .메뉴제목 { font-size: 13px; font-weight: 700; color: var(--text2); padding: 2px 4px 10px; }
+  .메뉴줄 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px 0;
+    background: var(--white);
+    border-radius: 18px;
+    padding: 14px 6px 12px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .메뉴칸 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 0;
+    font-family: inherit;
+    color: var(--text);
+    cursor: default;
+  }
+  .메뉴아이콘 {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: grid; place-items: center;
+  }
+  .메뉴칸 span { font-size: 11px; font-weight: 600; color: var(--text2); letter-spacing: -0.03em; }
+
+  .탭바 {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    height: auto;
+    min-height: var(--tab-h);
+    background: #fff;
+    border-top: 1px solid var(--line);
+    display: flex;
+    padding: 6px 4px 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .탭 {
+    flex: 1;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: #A0A7B4;
+    cursor: default;
+  }
+  .탭.선택 { color: var(--primary); }
+  .탭 span { font-size: 10px; font-weight: 700; letter-spacing: -0.03em; }
+
+  /* ===== 이체 입력·확인·완료 공통 ===== */
+  .위바 {
+    flex: 0 0 auto;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    background: #fff;
+  }
+  .위바 .제목 { font-size: 17px; font-weight: 800; letter-spacing: -0.03em; }
+  .뒤버튼, .빈칸 {
+    width: 44px; height: 44px;
+    border: 0; background: none;
+    display: grid; place-items: center;
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .빈칸 { visibility: hidden; }
+
+  /* 입력 */
+  #화면-입력 { background: #fff; }
+  .입력본문 {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 20px 28px;
+  }
+  .출금안내 {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .출금안내 .라벨 { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+  .출금안내 .값 { font-size: 13px; font-weight: 700; }
+  .출금안내 .잔 {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-align: right;
+  }
+  .자주구역 { margin-bottom: 18px; }
+  .자주제목, .직접제목 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+    margin: 0 0 8px;
+  }
+  .자주목록 {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .자주줄 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 6px 11px 14px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    background: #fff;
+  }
+  .자주줄:last-child { border-bottom: 0; }
+  .자주줄.선택 {
+    background: var(--primary-soft);
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  .자주별 {
+    flex: 0 0 auto;
+    color: #E8B923;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .자주줄 .정보 { flex: 1; min-width: 0; }
+  .자주줄 .곳이름 { font-size: 15px; font-weight: 800; letter-spacing: -0.03em; }
+  .더보기 {
+    width: 100%;
+    border: 0;
+    background: #fff;
+    padding: 11px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+    cursor: pointer;
+    letter-spacing: -0.03em;
+  }
+  .자주삭제 {
+    width: 32px; height: 32px;
+    border: 0;
+    background: transparent;
+    color: #A0A7B4;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    font-family: inherit;
+  }
+  .자주없음 {
+    padding: 16px 12px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .직접카드 {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .입력상자 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    background: #F3F5F8;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 0 12px;
+  }
+  .입력상자:focus-within {
+    border-color: var(--primary);
+    background: #fff;
+  }
+  .상자표 {
+    flex: 0 0 auto;
+    width: 52px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: -0.03em;
+  }
+  .입력상자 input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    outline: none;
+    padding: 12px 0;
+  }
+  .입력상자 input::placeholder { color: #C5CAD3; font-weight: 500; }
+  .은행상자 { position: relative; }
+  .은행화살 {
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    color: #8A93A3;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 6px 2px;
+    font-family: inherit;
+  }
+  .은행목록 {
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(16,24,40,.12);
+    z-index: 30;
+    max-height: 220px;
+    overflow: auto;
+    padding: 4px 0;
+  }
+  .은행목록 button {
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: #fff;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    letter-spacing: -0.03em;
+  }
+  .은행목록 button:hover,
+  .은행목록 button.고름 { background: var(--primary-soft); color: var(--primary); }
+  .금액상자 { min-height: 58px; }
+  .금액상자 input {
+    font-size: 24px;
+    font-weight: 800;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+  .금액안내 {
+    display: none;
+    margin: 2px 2px 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--danger);
+    letter-spacing: -0.03em;
+  }
+  .금액안내.보임 { display: block; }
+  .금액원 {
+    flex: 0 0 auto;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.03em;
+  }
+  .빠른금액 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 2px 0 4px;
+  }
+  .빠른금액 button {
+    border: 0;
+    background: #F3F5F8;
+    border-radius: 999px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    color: var(--text2);
+    cursor: pointer;
+    letter-spacing: -0.03em;
+  }
+  .빠른금액 button:active { background: var(--primary-soft); color: var(--primary); }
+  .저장토글 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    border: 0;
+    background: transparent;
+    padding: 8px 2px 2px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+    cursor: pointer;
+    letter-spacing: -0.03em;
+  }
+  .저장토글 .토글별 { font-size: 18px; color: #C5CAD3; line-height: 1; }
+  .저장토글.켬 { color: var(--text); }
+  .저장토글.켬 .토글별 { color: #E8B923; }
+  .저장토글:disabled { opacity: 1; cursor: default; color: var(--muted); }
+  .하단버튼영역 {
+    flex: 0 0 auto;
+    padding: 12px 20px 24px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+  }
+  .큰버튼 {
+    width: 100%;
+    height: 54px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    font-family: inherit;
+    letter-spacing: -0.03em;
+    cursor: pointer;
+  }
+  .큰버튼:active { background: var(--primary-dark); }
+  .큰버튼:disabled { background: #D1D5DB; cursor: default; }
+
+  /* 확인 */
+  #화면-확인 { background: #fff; }
+  .확인본문 {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 28px 24px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .확인큰글 {
+    text-align: left;
+    margin-bottom: 36px;
+  }
+  .확인큰글 .누구에게 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1.3;
+  }
+  .확인큰글 .얼마 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1.25;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+  }
+  .확인큰글 .물음 { font-size: 26px; font-weight: 800; letter-spacing: -0.05em; margin-top: 2px; }
+  .확인줄 {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .확인줄 .키 { color: var(--muted); font-weight: 600; flex: 0 0 88px; }
+  .확인줄 .값 { font-weight: 700; text-align: right; line-height: 1.45; }
+  .확인줄 .값 .보조 { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-top: 2px; }
+
+  /* 완료 */
+  #화면-완료 { background: #fff; }
+  .완료본문 {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 28px 40px;
+    text-align: center;
+  }
+  .체크원 {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: grid; place-items: center;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 20px rgba(26,102,240,.28);
+  }
+  .완료문구 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .로딩막 {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.32);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+  .로딩막.켬 { display: flex; }
+  .로딩원 {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 3px solid rgba(26, 102, 240, 0.18);
+    border-top-color: var(--primary);
+    animation: 로딩회전 0.7s linear infinite;
+  }
+  @keyframes 로딩회전 {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 홈 -->
+  <section id="화면-홈" class="화면 켜짐">
+    <header class="홈머리">
+      <div class="앱이름">은행</div>
+      <div class="머리아이콘">
+        <button class="아이콘버튼" type="button" aria-label="알림" tabindex="-1">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 17.5H8.5m7 0a1 1 0 0 0 1-1v-4.2a5.5 5.5 0 1 0-11 0v4.2a1 1 0 0 0 1 1m9 0v.8a3.5 3.5 0 0 1-7 0v-.8"/><path d="M12.2 4.2V3.5"/></svg>
+        </button>
+        <button class="아이콘버튼" type="button" aria-label="메뉴" tabindex="-1">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="홈본문">
+      <div class="인사">
+        <div class="안녕">안녕하세요</div>
+        <div class="이름">송원중님</div>
+      </div>
+
+      <div class="대표카드">
+        <div class="카드윗줄">
+          <div>
+            <div class="통장이름">입출금통장</div>
+            <div class="계좌번호">123-456-789012</div>
+          </div>
+          <button class="눈버튼" type="button" id="눈버튼" aria-label="잔액 숨기기">
+            <svg id="눈열림" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="눈닫힘" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M3 3l18 18"/><path d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 2.4-1.2"/><path d="M17.9 17.4C16.1 18.5 14.2 19 12 19 5.6 19 2 12 2 12a18.7 18.7 0 0 1 5.1-5.6"/><path d="M9.9 5.2A11.3 11.3 0 0 1 12 5c6.4 0 10 7 10 7a18.4 18.4 0 0 1-3.2 3.8"/></svg>
+          </button>
+        </div>
+        <button type="button" class="잔액" id="대표잔액" aria-label="잔액 바꾸기">2,213,457,800<span class="원">원</span></button>
+        <div class="카드버튼줄">
+          <button class="카드버튼 강조" type="button" id="이체열기">이체</button>
+          <button class="카드버튼" type="button" tabindex="-1">계좌조회</button>
+        </div>
+      </div>
+
+      <div class="다른통장">
+        <div class="작은통장">
+          <div class="왼쪽">
+            <div class="이름">모임통장</div>
+            <div class="번호">123-456-000001</div>
+          </div>
+          <div class="금액" data-잔액="0원">0원</div>
+        </div>
+        <div class="작은통장">
+          <div class="왼쪽">
+            <div class="이름">정기적금</div>
+            <div class="번호">123-456-000002</div>
+          </div>
+          <div class="금액" data-잔액="0원">0원</div>
+        </div>
+      </div>
+
+      <div class="메뉴구역">
+        <div class="메뉴제목">자주 쓰는 메뉴</div>
+        <div class="메뉴줄">
+          <button class="메뉴칸" type="button" tabindex="-1"><span class="메뉴아이콘"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 8l5-4 5 4M17 16l-5 4-5-4"/></svg></span><span>이체</span></button>
+          <button class="메뉴칸" type="button" tabindex="-1"><span class="메뉴아이콘"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><span>조회</span></button>
+          <button class="메뉴칸" type="button" tabindex="-1"><span class="메뉴아이콘"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></span><span>공과금</span></button>
+          <button class="메뉴칸" type="button" tabindex="-1"><span class="메뉴아이콘"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c.5-1 1.6-1.5 2.5-1.5 1.4 0 2.5.8 2.5 2s-1.1 2-2.5 2h-1c-1.4 0-2.5.8-2.5 2s1.1 2 2.5 2c.9 0 2-.5 2.5-1.5"/></svg></span><span>환전</span></button>
+          <button class="메뉴칸" type="button" tabindex="-1"><span class="메뉴아이콘"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8l8-4 8 4v11"/><path d="M9 19v-6h6v6"/><path d="M4 19h16"/></svg></span><span>대출</span></button>
+          <button class="메뉴칸" type="button" tabindex="-1"><span class="메뉴아이콘"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M16 9c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 3 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3"/></svg></span><span>적금</span></button>
+          <button class="메뉴칸" type="button" tabindex="-1"><span class="메뉴아이콘"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></span><span>카드</span></button>
+          <button class="메뉴칸" type="button" tabindex="-1"><span class="메뉴아이콘"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.1 4.8L19 10l-3.5 3.4.9 5.1L12 16.3 7.6 18.5l.9-5.1L5 10l4.9-1.2L12 4z"/></svg></span><span>혜택</span></button>
+        </div>
+      </div>
+    </div>
+    <nav class="탭바">
+      <button class="탭 선택" type="button" tabindex="-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11.2 4.3a1.3 1.3 0 0 1 1.6 0l7.2 6c.5.4.2 1.2-.4 1.2H19v7.2a1.3 1.3 0 0 1-1.3 1.3h-3.4v-5.2h-4.6v5.2H6.3A1.3 1.3 0 0 1 5 18.7V11.5H4.4c-.6 0-.9-.8-.4-1.2l7.2-6Z"/></svg>
+        <span>홈</span>
+      </button>
+      <button class="탭" type="button" tabindex="-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V8l4 3 4-6 4 6 4-3v11H4z"/></svg>
+        <span>자산</span>
+      </button>
+      <button class="탭" type="button" tabindex="-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+        <span>상품</span>
+      </button>
+      <button class="탭" type="button" tabindex="-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.1 4.8L19 10l-3.5 3.4.9 5.1L12 16.3 7.6 18.5l.9-5.1L5 10l4.9-1.2L12 4z"/></svg>
+        <span>혜택</span>
+      </button>
+      <button class="탭" type="button" tabindex="-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>
+        <span>시안</span>
+      </button>
+      <button class="탭" type="button" tabindex="-1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+        <span>전체 메뉴</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- 이체 입력 -->
+  <section id="화면-입력" class="화면">
+    <div class="위바">
+      <button class="뒤버튼" type="button" id="입력뒤로" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="제목">이체</div>
+      <span class="빈칸"></span>
+    </div>
+    <div class="입력본문">
+      <div class="출금안내">
+        <div>
+          <div class="라벨">출금 통장</div>
+          <div class="값">입출금통장 123-456-789012</div>
+        </div>
+        <div class="잔" id="출금잔액">2,213,457,800원</div>
+      </div>
+      <div class="자주구역">
+        <div class="자주제목">자주 쓰는 곳</div>
+        <div class="자주목록" id="자주목록"></div>
+      </div>
+      <div class="직접제목">직접 입력</div>
+      <div class="직접카드">
+        <div class="입력상자">
+          <span class="상자표">받는 분</span>
+          <input id="받는분" type="text" value="" placeholder="이름" autocomplete="off">
+        </div>
+        <div class="입력상자 은행상자">
+          <span class="상자표">은행</span>
+          <input id="은행" type="text" value="" placeholder="은행 선택" autocomplete="off">
+          <button type="button" id="은행열기" class="은행화살" aria-label="은행 고르기">⌄</button>
+          <div id="은행목록상자" class="은행목록" hidden></div>
+        </div>
+        <div class="입력상자">
+          <span class="상자표">계좌</span>
+          <input id="계좌" type="text" value="" placeholder="계좌번호 입력" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="입력상자 금액상자">
+          <span class="상자표">금액</span>
+          <input id="금액" type="text" value="" placeholder="0" inputmode="numeric" autocomplete="off">
+          <span class="금액원">원</span>
+        </div>
+        <div class="빠른금액">
+          <button type="button" data-더하기="10000">+1만</button>
+          <button type="button" data-더하기="50000">+5만</button>
+          <button type="button" data-더하기="100000">+10만</button>
+          <button type="button" data-더하기="1000000">+100만</button>
+          <button type="button" id="전액버튼">전액</button>
+        </div>
+        <div class="금액안내" id="금액안내">잔액이 부족합니다</div>
+        <button class="저장토글" type="button" id="저장버튼" disabled>
+          <span class="토글별" id="토글별">☆</span>
+          <span>자주 쓰는 곳에 저장</span>
+        </button>
+      </div>
+    </div>
+    <div class="하단버튼영역">
+      <button class="큰버튼" type="button" id="다음버튼" disabled>다음</button>
+    </div>
+  </section>
+
+  <!-- 확인 -->
+  <section id="화면-확인" class="화면">
+    <div class="위바">
+      <button class="뒤버튼" type="button" id="확인뒤로" aria-label="뒤로">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="제목">이체 확인</div>
+      <span class="빈칸"></span>
+    </div>
+    <div class="확인본문">
+      <div class="확인큰글">
+        <div class="누구에게"><span id="확인이름">홍길동</span>님께</div>
+        <div class="얼마"><span id="확인금액">50,000</span>원을</div>
+        <div class="물음">보낼까요?</div>
+      </div>
+      <div class="확인줄">
+        <div class="키">받는 분 계좌</div>
+        <div class="값"><span id="확인은행">그린뱅크</span><span class="보조" id="확인계좌">123-456-789012</span></div>
+      </div>
+      <div class="확인줄">
+        <div class="키">내 통장</div>
+        <div class="값">입출금통장<span class="보조">123-456-789012</span></div>
+      </div>
+      <div class="확인줄">
+        <div class="키">수수료</div>
+        <div class="값">면제</div>
+      </div>
+    </div>
+    <div class="하단버튼영역">
+      <button class="큰버튼" type="button" id="보내기버튼">보내기</button>
+    </div>
+  </section>
+
+  <!-- 완료 -->
+  <section id="화면-완료" class="화면">
+    <div class="위바">
+      <span class="빈칸"></span>
+      <div class="제목">이체 완료</div>
+      <span class="빈칸"></span>
+    </div>
+    <div class="완료본문">
+      <div class="체크원" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5 9-10"/></svg>
+      </div>
+      <div class="완료문구"><span id="완료이름">홍길동</span>님께<br><span id="완료금액">50,000</span>원을 보냈어요</div>
+    </div>
+    <div class="하단버튼영역">
+      <button class="큰버튼" type="button" id="확인버튼">확인</button>
+    </div>
+  </section>
+
+  <div class="잔액시트배경" id="잔액시트배경">
+    <div class="잔액시트" id="잔액시트" role="dialog" aria-modal="true" aria-labelledby="잔액시트제목">
+      <div class="시트손잡이" aria-hidden="true"></div>
+      <div class="시트제목" id="잔액시트제목">잔액 입력</div>
+      <div class="입력상자 금액상자 시트금액상자">
+        <span class="상자표">잔액</span>
+        <input id="잔액입력" type="text" value="" placeholder="0" inputmode="numeric" autocomplete="off" enterkeyhint="done">
+        <span class="금액원">원</span>
+      </div>
+      <div class="시트버튼줄">
+        <button type="button" class="시트취소" id="잔액취소">취소</button>
+        <button type="button" class="큰버튼" id="잔액확인">확인</button>
+      </div>
+    </div>
+  </div>
+  <div class="로딩막" id="로딩막" aria-hidden="true">
+    <div class="로딩원" aria-hidden="true"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var 숨김 = false;
+  var 대표금액글 = "2,213,457,800";
+  var 저장키 = "greenbank-sian-favorites-v3";
+  var 잔액키 = "greenbank-sian-balance-v1";
+  var 기본목록 = [
+    { 이름: "동화상사", 은행: "그린뱅크", 계좌: "122-10-334455" },
+    { 이름: "그린센터", 은행: "경북은행", 계좌: "731-08-215946" },
+    { 이름: "옥토환경", 은행: "솔빛은행", 계좌: "445-20-889900" },
+    { 이름: "설비형님", 은행: "달빛뱅크", 계좌: "301-15-112233" },
+    { 이름: "한빛상사", 은행: "푸른은행", 계좌: "123-11-445566" },
+    { 이름: "나래물류", 은행: "새봄은행", 계좌: "356-00-778899" },
+    { 이름: "고운들식품", 은행: "고운은행", 계좌: "201-45-667788" }
+  ];
+  var 보이는개수 = 4;
+  var 자주목록 = [];
+  var 선택번호 = -1;
+  var 펼침 = false;
+
+  function 화면켜기(이름) {
+    document.querySelectorAll(".화면").forEach(function (el) {
+      el.classList.toggle("켜짐", el.id === "화면-" + 이름);
+    });
+  }
+
+  var 로딩중 = false;
+  var 로딩타이머 = null;
+
+  function 로딩막기(켜) {
+    var el = document.getElementById("로딩막");
+    if (!el) return;
+    el.classList.toggle("켬", !!켜);
+    el.setAttribute("aria-hidden", 켜 ? "false" : "true");
+  }
+
+  function 화면넘기기(이름, 지연, 직전에) {
+    if (로딩중) return false;
+    로딩중 = true;
+    if (typeof 직전에 === "function") 직전에();
+    로딩막기(true);
+    var ms = 지연 == null ? 250 : 지연;
+    로딩타이머 = setTimeout(function () {
+      로딩타이머 = null;
+      화면켜기(이름);
+      로딩막기(false);
+      로딩중 = false;
+    }, ms);
+    return true;
+  }
+
+  function 숫자만(s) {
+    return String(s || "").replace(/[^\d]/g, "");
+  }
+
+  function 쉼표(n) {
+    var s = String(n == null ? "" : n);
+    if (!s) return "0";
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function 잔액숫자() {
+    var n = parseInt(숫자만(대표금액글), 10);
+    return isFinite(n) && n >= 0 ? n : 0;
+  }
+
+  function 잔액저장하기() {
+    try { localStorage.setItem(잔액키, String(잔액숫자())); } catch (e) {}
+  }
+
+  function 잔액불러오기() {
+    try {
+      var raw = localStorage.getItem(잔액키);
+      if (raw == null || 숫자만(raw) === "") return;
+      var n = parseInt(숫자만(raw), 10);
+      if (isFinite(n) && n >= 0) 대표금액글 = 쉼표(String(n));
+    } catch (e) {}
+  }
+
+  function 잔액안내(보임) {
+    var el = document.getElementById("금액안내");
+    if (!el) return;
+    el.classList.toggle("보임", !!보임);
+  }
+
+  function 칸에맞게(el, 최대, 최소) {
+    if (!el) return;
+    var size = 최대;
+    el.style.fontSize = size + "px";
+    var i;
+    for (i = 0; i < 40; i++) {
+      if (size <= 최소) break;
+      if (el.scrollWidth <= el.clientWidth + 1) break;
+      size -= 0.5;
+      el.style.fontSize = size + "px";
+    }
+  }
+
+  function 금액글씨맞추기() {
+    칸에맞게(document.getElementById("금액"), 24, 11);
+  }
+
+  function 표시금액맞추기() {
+    칸에맞게(document.getElementById("대표잔액"), 32, 16);
+    칸에맞게(document.getElementById("출금잔액"), 13, 10);
+    var 얼마 = document.querySelector(".확인큰글 .얼마");
+    if (얼마) 칸에맞게(얼마, 32, 16);
+    var 완료 = document.querySelector(".완료문구");
+    if (완료) 칸에맞게(완료, 24, 13);
+  }
+
+  function 시각맞추기() {
+    var now = new Date();
+    var t = now.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
+    var parts = t.split(":");
+    if (parts.length >= 2) t = parts[0].padStart(2, "0") + ":" + parts[1];
+    var el = document.getElementById("시각");
+    if (el) el.textContent = t;
+    document.querySelectorAll(".시각복제").forEach(function (e) { e.textContent = t; });
+  }
+
+  function 잔액그리기() {
+    var 대표 = document.getElementById("대표잔액");
+    var 출금 = document.getElementById("출금잔액");
+    if (숨김) {
+      대표.innerHTML = "••••••<span class=\"원\">원</span>";
+      if (출금) 출금.textContent = "••••••원";
+    } else {
+      대표.innerHTML = 대표금액글 + "<span class=\"원\">원</span>";
+      if (출금) 출금.textContent = 대표금액글 + "원";
+    }
+    document.querySelectorAll(".작은통장 .금액").forEach(function (el) {
+      el.textContent = 숨김 ? "••••••원" : el.getAttribute("data-잔액");
+    });
+    document.getElementById("눈열림").style.display = 숨김 ? "none" : "block";
+    document.getElementById("눈닫힘").style.display = 숨김 ? "block" : "none";
+    document.getElementById("눈버튼").setAttribute("aria-label", 숨김 ? "잔액 보기" : "잔액 숨기기");
+    표시금액맞추기();
+  }
+
+  function 목록불러오기() {
+    try {
+      var raw = localStorage.getItem(저장키);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          자주목록 = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    자주목록 = 기본목록.map(function (x) {
+      return { 이름: x.이름, 은행: x.은행, 계좌: x.계좌 };
+    });
+  }
+
+  function 목록저장하기() {
+    localStorage.setItem(저장키, JSON.stringify(자주목록));
+  }
+
+  function 목록그리기() {
+    var box = document.getElementById("자주목록");
+    box.innerHTML = "";
+    if (!자주목록.length) {
+      box.innerHTML = '<div class="자주없음">아직 저장된 곳이 없어요</div>';
+      return;
+    }
+    var 끝 = 펼침 ? 자주목록.length : Math.min(보이는개수, 자주목록.length);
+    for (var i = 0; i < 끝; i++) {
+      (function (i) {
+        var item = 자주목록[i];
+        var row = document.createElement("div");
+        row.className = "자주줄" + (i === 선택번호 ? " 선택" : "");
+        row.setAttribute("data-i", String(i));
+        var 별 = document.createElement("span");
+        별.className = "자주별";
+        별.setAttribute("aria-hidden", "true");
+        별.textContent = "★";
+        var 정보 = document.createElement("div");
+        정보.className = "정보";
+        var 곳이름 = document.createElement("div");
+        곳이름.className = "곳이름";
+        곳이름.textContent = item.이름;
+        정보.appendChild(곳이름);
+        var 삭제 = document.createElement("button");
+        삭제.type = "button";
+        삭제.className = "자주삭제";
+        삭제.setAttribute("aria-label", "삭제");
+        삭제.textContent = "×";
+        삭제.addEventListener("click", function (e) {
+          e.stopPropagation();
+          자주지우기(i);
+        });
+        row.appendChild(별);
+        row.appendChild(정보);
+        row.appendChild(삭제);
+        row.addEventListener("click", function (e) {
+          if (e.target.closest(".자주삭제")) return;
+          if (자주목록[i].이름 !== "그린센터") return;
+          골라넣기(i);
+        });
+        box.appendChild(row);
+      })(i);
+    }
+    if (자주목록.length > 보이는개수) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "더보기버튼";
+      btn.className = "더보기";
+      btn.textContent = 펼침 ? "접기 ⌃" : "더보기 ⌄";
+      btn.addEventListener("click", function () {
+        펼침 = !펼침;
+        목록그리기();
+      });
+      box.appendChild(btn);
+    }
+  }
+
+  function 골라넣기(i) {
+    var item = 자주목록[i];
+    if (!item) return;
+    선택번호 = i;
+    document.getElementById("받는분").value = item.이름;
+    document.getElementById("은행").value = item.은행;
+    document.getElementById("계좌").value = item.계좌;
+    목록그리기();
+    다음상태();
+    저장상태();
+  }
+
+  function 자주지우기(i) {
+    자주목록.splice(i, 1);
+    if (선택번호 === i) 선택번호 = -1;
+    else if (선택번호 > i) 선택번호 -= 1;
+    목록저장하기();
+    목록그리기();
+    저장상태();
+  }
+
+  function 자주추가() {
+    var v = {
+      이름: (document.getElementById("받는분").value || "").trim(),
+      은행: (document.getElementById("은행").value || "").trim(),
+      계좌: (document.getElementById("계좌").value || "").trim()
+    };
+    if (!v.이름 || !v.계좌) return;
+    var 이미 = 자주목록.findIndex(function (x) {
+      return x.이름 === v.이름 && x.은행 === v.은행 && x.계좌 === v.계좌;
+    });
+    if (이미 >= 0) {
+      선택번호 = 이미;
+    } else {
+      자주목록.push(v);
+      선택번호 = 자주목록.length - 1;
+      if (선택번호 >= 보이는개수) 펼침 = true;
+      목록저장하기();
+    }
+    목록그리기();
+  }
+
+  function 선택맞추기() {
+    var 이름 = (document.getElementById("받는분").value || "").trim();
+    var 은행 = (document.getElementById("은행").value || "").trim();
+    var 계좌 = (document.getElementById("계좌").value || "").trim();
+    선택번호 = 자주목록.findIndex(function (x) {
+      return x.이름 === 이름 && x.은행 === 은행 && x.계좌 === 계좌;
+    });
+    목록그리기();
+  }
+
+  function 다음상태() {
+    var raw = 숫자만(document.getElementById("금액").value);
+    var 이름 = (document.getElementById("받는분").value || "").trim();
+    var 계좌 = (document.getElementById("계좌").value || "").trim();
+    document.getElementById("다음버튼").disabled = !(이름 && 계좌 && raw && raw !== "0");
+    var 금액값 = parseInt(raw || "0", 10);
+    if (isFinite(금액값) && 금액값 > 0 && 금액값 <= 잔액숫자()) 잔액안내(false);
+  }
+
+  function 저장상태() {
+    var 이름 = (document.getElementById("받는분").value || "").trim();
+    var 은행 = (document.getElementById("은행").value || "").trim();
+    var 계좌 = (document.getElementById("계좌").value || "").trim();
+    var btn = document.getElementById("저장버튼");
+    var 별 = document.getElementById("토글별");
+    btn.disabled = !(이름 && 계좌);
+    var on = 자주목록.some(function (x) {
+      return x.이름 === 이름 && x.은행 === 은행 && x.계좌 === 계좌;
+    });
+    btn.classList.toggle("켬", on);
+    if (별) 별.textContent = on ? "★" : "☆";
+  }
+
+  function 입력초기화() {
+    document.getElementById("받는분").value = "";
+    document.getElementById("은행").value = "";
+    document.getElementById("계좌").value = "";
+    document.getElementById("금액").value = "";
+    선택번호 = -1;
+    펼침 = false;
+    목록그리기();
+    잔액안내(false);
+    다음상태();
+    저장상태();
+    금액글씨맞추기();
+  }
+
+  function 입력값() {
+    return {
+      이름: (document.getElementById("받는분").value || "").trim() || "받는 분",
+      은행: (document.getElementById("은행").value || "").trim() || "그린뱅크",
+      계좌: (document.getElementById("계좌").value || "").trim(),
+      금액: 쉼표(숫자만(document.getElementById("금액").value) || "0")
+    };
+  }
+
+  function 확인채우기() {
+    var v = 입력값();
+    document.getElementById("확인이름").textContent = v.이름;
+    document.getElementById("확인금액").textContent = v.금액;
+    document.getElementById("확인은행").textContent = v.은행;
+    document.getElementById("확인계좌").textContent = v.계좌;
+    document.getElementById("완료이름").textContent = v.이름;
+    document.getElementById("완료금액").textContent = v.금액;
+    표시금액맞추기();
+  }
+
+  document.getElementById("눈버튼").addEventListener("click", function () {
+    숨김 = !숨김;
+    잔액그리기();
+  });
+
+  document.getElementById("이체열기").addEventListener("click", function () {
+    화면넘기기("입력", 250, function () { 입력초기화(); });
+  });
+
+  document.getElementById("입력뒤로").addEventListener("click", function () {
+    화면넘기기("홈");
+  });
+
+  ["받는분", "은행", "계좌"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      선택맞추기();
+      다음상태();
+      저장상태();
+    });
+  });
+
+  document.getElementById("금액").addEventListener("input", function () {
+    var raw = 숫자만(this.value);
+    this.value = raw ? 쉼표(raw) : "";
+    금액글씨맞추기();
+    다음상태();
+  });
+
+  function 금액넣기(n) {
+    var 지금 = parseInt(숫자만(document.getElementById("금액").value) || "0", 10);
+    if (!isFinite(지금) || 지금 < 0) 지금 = 0;
+    var 다음 = 지금 + n;
+    document.getElementById("금액").value = 다음 ? 쉼표(String(다음)) : "";
+    금액글씨맞추기();
+    다음상태();
+  }
+
+  document.querySelectorAll(".빠른금액 [data-더하기]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      금액넣기(parseInt(btn.getAttribute("data-더하기"), 10));
+    });
+  });
+  document.getElementById("전액버튼").addEventListener("click", function () {
+    var raw = String(잔액숫자());
+    document.getElementById("금액").value = 잔액숫자() ? 쉼표(raw) : "";
+    금액글씨맞추기();
+    다음상태();
+  });
+
+  var 은행선택목록 = ["경북은행", "그린뱅크", "하늘은행", "솔빛은행", "달빛뱅크", "푸른은행", "새봄은행", "고운은행", "한강뱅크"];
+  var 은행상자 = document.getElementById("은행목록상자");
+  function 은행목록닫기() { 은행상자.hidden = true; }
+  function 은행목록그리기() {
+    은행상자.innerHTML = "";
+    var 지금 = (document.getElementById("은행").value || "").trim();
+    은행선택목록.forEach(function (이름) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = 이름;
+      if (이름 === 지금) b.className = "고름";
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        document.getElementById("은행").value = 이름;
+        은행목록닫기();
+        선택맞추기();
+        다음상태();
+        저장상태();
+      });
+      은행상자.appendChild(b);
+    });
+  }
+  document.getElementById("은행열기").addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (은행상자.hidden) {
+      은행목록그리기();
+      은행상자.hidden = false;
+    } else {
+      은행목록닫기();
+    }
+  });
+  document.getElementById("은행").addEventListener("focus", function () {
+    /* 직접 입력 유지. 목록은 화살표로만 연다. */
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".은행상자")) 은행목록닫기();
+  });
+
+  document.getElementById("저장버튼").addEventListener("click", function () {
+    var 이름 = (document.getElementById("받는분").value || "").trim();
+    var 은행 = (document.getElementById("은행").value || "").trim();
+    var 계좌 = (document.getElementById("계좌").value || "").trim();
+    if (!이름 || !계좌) return;
+    var 이미 = 자주목록.findIndex(function (x) {
+      return x.이름 === 이름 && x.은행 === 은행 && x.계좌 === 계좌;
+    });
+    if (이미 >= 0) 자주지우기(이미);
+    else 자주추가();
+    저장상태();
+  });
+
+  document.getElementById("다음버튼").addEventListener("click", function () {
+    var raw = 숫자만(document.getElementById("금액").value);
+    var 이름 = (document.getElementById("받는분").value || "").trim();
+    var 계좌 = (document.getElementById("계좌").value || "").trim();
+    if (!이름 || !계좌 || !raw || raw === "0") return;
+    var 금액값 = parseInt(raw, 10);
+    if (!isFinite(금액값) || 금액값 > 잔액숫자()) {
+      잔액안내(true);
+      return;
+    }
+    잔액안내(false);
+    화면넘기기("확인", 250, function () { 확인채우기(); });
+  });
+
+  document.getElementById("확인뒤로").addEventListener("click", function () {
+    화면넘기기("입력");
+  });
+
+  document.getElementById("보내기버튼").addEventListener("click", function () {
+    if (로딩중) return;
+    var 금액값 = parseInt(숫자만(입력값().금액), 10);
+    var 지금 = 잔액숫자();
+    if (!isFinite(금액값) || 금액값 <= 0) return;
+    if (금액값 > 지금) {
+      잔액안내(true);
+      화면넘기기("입력");
+      return;
+    }
+    화면넘기기("완료", 300, function () {
+      대표금액글 = 쉼표(String(지금 - 금액값));
+      잔액저장하기();
+      잔액그리기();
+      확인채우기();
+    });
+  });
+
+  document.getElementById("확인버튼").addEventListener("click", function () {
+    화면넘기기("홈");
+  });
+
+  function 잔액입력글씨맞추기() {
+    칸에맞게(document.getElementById("잔액입력"), 24, 11);
+  }
+
+  function 잔액입력닫기() {
+    var 배경 = document.getElementById("잔액시트배경");
+    배경.classList.remove("켬");
+    var inp = document.getElementById("잔액입력");
+    if (inp) inp.blur();
+  }
+
+  function 잔액입력열기() {
+    var inp = document.getElementById("잔액입력");
+    var 배경 = document.getElementById("잔액시트배경");
+    inp.value = 잔액숫자() ? 쉼표(String(잔액숫자())) : "";
+    배경.classList.add("켬");
+    requestAnimationFrame(function () {
+      잔액입력글씨맞추기();
+      inp.focus();
+      if (typeof inp.setSelectionRange === "function") {
+        var len = inp.value.length;
+        try { inp.setSelectionRange(0, len); } catch (e) {}
+      }
+    });
+  }
+
+  function 잔액입력적용() {
+    var raw = 숫자만(document.getElementById("잔액입력").value);
+    var n = parseInt(raw || "0", 10);
+    if (!isFinite(n) || n < 0) n = 0;
+    대표금액글 = 쉼표(String(n));
+    잔액저장하기();
+    잔액그리기();
+    잔액입력닫기();
+  }
+
+  document.getElementById("잔액입력").addEventListener("input", function () {
+    var raw = 숫자만(this.value);
+    this.value = raw ? 쉼표(raw) : "";
+    잔액입력글씨맞추기();
+  });
+  document.getElementById("잔액입력").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      잔액입력적용();
+    }
+  });
+  document.getElementById("잔액확인").addEventListener("click", 잔액입력적용);
+  document.getElementById("잔액취소").addEventListener("click", 잔액입력닫기);
+  document.getElementById("잔액시트배경").addEventListener("click", function (e) {
+    if (e.target === this) 잔액입력닫기();
+  });
+
+  (function () {
+    var el = document.getElementById("대표잔액");
+    var 타이머 = null;
+    var 시작됨 = false;
+    var 열림 = false;
+    var 시작X = 0;
+    var 시작Y = 0;
+    var 기준 = 520;
+
+    function 타이머끄기() {
+      if (타이머) { clearTimeout(타이머); 타이머 = null; }
+    }
+    function 시작(x, y) {
+      if (로딩중) return;
+      if (시작됨) return;
+      시작됨 = true;
+      열림 = false;
+      시작X = x;
+      시작Y = y;
+      타이머끄기();
+      타이머 = setTimeout(function () {
+        타이머 = null;
+        열림 = true;
+        잔액입력열기();
+      }, 기준);
+    }
+    function 움직임(x, y) {
+      if (!타이머) return;
+      if (Math.abs(x - 시작X) > 10 || Math.abs(y - 시작Y) > 10) {
+        타이머끄기();
+        시작됨 = false;
+      }
+    }
+    function 끝(e) {
+      타이머끄기();
+      시작됨 = false;
+      if (열림 && e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+
+    el.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { 타이머끄기(); 시작됨 = false; return; }
+      var t = e.touches[0];
+      시작(t.clientX, t.clientY);
+    }, { passive: true });
+    el.addEventListener("touchmove", function (e) {
+      var t = e.touches[0];
+      if (t) 움직임(t.clientX, t.clientY);
+    }, { passive: true });
+    el.addEventListener("touchend", 끝);
+    el.addEventListener("touchcancel", function () { 타이머끄기(); 시작됨 = false; 열림 = false; });
+
+    el.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      시작(e.clientX, e.clientY);
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "mouse" && e.buttons !== 1) return;
+      움직임(e.clientX, e.clientY);
+    });
+    el.addEventListener("pointerup", 끝);
+    el.addEventListener("pointercancel", function () { 타이머끄기(); 시작됨 = false; 열림 = false; });
+
+    el.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) return;
+      시작(e.clientX, e.clientY);
+    });
+    el.addEventListener("mousemove", function (e) {
+      if (e.buttons === 1) 움직임(e.clientX, e.clientY);
+    });
+    el.addEventListener("mouseup", 끝);
+    el.addEventListener("mouseleave", function () {
+      if (!열림) { 타이머끄기(); 시작됨 = false; }
+    });
+
+    el.addEventListener("click", function (e) {
+      if (열림) {
+        e.preventDefault();
+        e.stopPropagation();
+        열림 = false;
+      }
+    });
+    el.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+    el.addEventListener("selectstart", function (e) {
+      e.preventDefault();
+    });
+  })();
+
+  시각맞추기();
+  setInterval(시각맞추기, 15000);
+  잔액불러오기();
+  잔액그리기();
+  목록불러오기();
+  목록그리기();
+  다음상태();
+  저장상태();
+  window.addEventListener("resize", function () {
+    금액글씨맞추기();
+    표시금액맞추기();
+  });
+})();
+</script>
+
+</body>
+</html>
