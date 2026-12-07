@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1A66F0">
 <title>은행</title>
 <style>
   :root {
@@ -714,6 +717,50 @@
   @keyframes 로딩회전 {
     to { transform: rotate(360deg); }
   }
+
+  #전체메뉴탭 { cursor: pointer; }
+  .설치시트본문 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text2);
+    line-height: 1.65;
+    text-align: center;
+    letter-spacing: -0.03em;
+    margin: 0 4px 4px;
+  }
+  .설치시트본문 .설치기호 {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    overflow: visible;
+    margin: 0 2px;
+    color: var(--text);
+  }
+  .설치알림 {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 16px);
+    transform: translateX(-50%) translateY(8px);
+    z-index: 90;
+    background: rgba(17, 24, 39, 0.92);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    padding: 12px 18px;
+    border-radius: 14px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+    white-space: nowrap;
+  }
+  .설치알림.켬 {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
 </style>
 </head>
 <body>
@@ -808,7 +855,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>
         <span>시안</span>
       </button>
-      <button class="탭" type="button" tabindex="-1">
+      <button class="탭" type="button" id="전체메뉴탭">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
         <span>전체 메뉴</span>
       </button>
@@ -942,6 +989,17 @@
       </div>
     </div>
   </div>
+  <div class="잔액시트배경" id="설치시트배경">
+    <div class="잔액시트" id="설치시트" role="dialog" aria-modal="true" aria-labelledby="설치시트제목">
+      <div class="시트손잡이" aria-hidden="true"></div>
+      <div class="시트제목" id="설치시트제목">홈 화면에 추가</div>
+      <p class="설치시트본문" id="설치시트본문"></p>
+      <div class="시트버튼줄">
+        <button type="button" class="큰버튼" id="설치시트닫기">닫기</button>
+      </div>
+    </div>
+  </div>
+  <div class="설치알림" id="설치알림" role="status" aria-live="polite"></div>
   <div class="로딩막" id="로딩막" aria-hidden="true">
     <div class="로딩원" aria-hidden="true"></div>
   </div>
@@ -1571,6 +1629,82 @@
   window.addEventListener("resize", function () {
     금액글씨맞추기();
     표시금액맞추기();
+  });
+
+  var 설치프롬프트 = null;
+  var 설치알림타이머 = null;
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    설치프롬프트 = e;
+  });
+  window.addEventListener("appinstalled", function () {
+    설치프롬프트 = null;
+  });
+
+  function 홈화면앱인가() {
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    if (window.navigator.standalone === true) return true;
+    return false;
+  }
+
+  function 아이폰인가() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/i.test(ua)) return true;
+    if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+    return false;
+  }
+
+  function 설치알림보기(말) {
+    var el = document.getElementById("설치알림");
+    el.textContent = 말;
+    el.classList.add("켬");
+    if (설치알림타이머) clearTimeout(설치알림타이머);
+    설치알림타이머 = setTimeout(function () {
+      el.classList.remove("켬");
+      설치알림타이머 = null;
+    }, 2200);
+  }
+
+  function 설치시트닫기() {
+    document.getElementById("설치시트배경").classList.remove("켬");
+  }
+
+  function 설치시트열기(제목, 본문html) {
+    document.getElementById("설치시트제목").textContent = 제목;
+    document.getElementById("설치시트본문").innerHTML = 본문html;
+    document.getElementById("설치시트배경").classList.add("켬");
+  }
+
+  var 점메뉴그림 = '<svg class="설치기호" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3" r="1.55" fill="currentColor"/><circle cx="8" cy="8" r="1.55" fill="currentColor"/><circle cx="8" cy="13" r="1.55" fill="currentColor"/></svg>';
+  var 줄메뉴그림 = '<svg class="설치기호" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+  function 전체메뉴누르기() {
+    if (아이폰인가()) return;
+    if (홈화면앱인가()) {
+      설치알림보기("이미 홈 화면에 저장돼 있어요");
+      return;
+    }
+    if (설치프롬프트) {
+      var ev = 설치프롬프트;
+      설치프롬프트 = null;
+      ev.prompt();
+      if (ev.userChoice && ev.userChoice.then) {
+        ev.userChoice.then(function () {}).catch(function () {});
+      }
+      return;
+    }
+    설치시트열기("홈 화면에 추가", "브라우저 메뉴(" + 점메뉴그림 + " 또는 " + 줄메뉴그림 + ")에서 ‘홈 화면에 추가’ 또는 ‘현재 페이지 추가 → 홈 화면’을 눌러 주세요");
+  }
+
+  document.getElementById("전체메뉴탭").addEventListener("click", 전체메뉴누르기);
+  document.getElementById("설치시트닫기").addEventListener("click", 설치시트닫기);
+  document.getElementById("설치시트배경").addEventListener("click", function (e) {
+    if (e.target === this) 설치시트닫기();
   });
 })();
 </script>
